@@ -1,0 +1,46 @@
+name: Verify site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build and confirm the committed site is up to date
+        run: |
+          npm run build
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "::error::Built output differs from the commit. Run npm run build and commit the result."
+            exit 1
+          fi
+
+      - name: Unit and copy rule tests
+        run: npm test
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser, accessibility, and print tests
+        run: npm run test:browser
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results
