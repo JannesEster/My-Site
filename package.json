@@ -1,0 +1,21 @@
+{
+  "name": "jannes-esterhuysen-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static career portfolio and CV for Jannes Esterhuysen, served by GitHub Pages at https://jannesester.github.io/My-Site/",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:browser": "playwright test",
+    "verify": "npm run build && npm test && npm run test:browser"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  }
+}
